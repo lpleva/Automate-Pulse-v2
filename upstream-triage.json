@@ -36,6 +36,17 @@
       ],
       "triaged": "2026-11-14",
       "source": "triage"
+    },
+    {
+      "sha": "ddfcda98881a189e8b94bfc0f57803e80742017d",
+      "date": "2026-12-01",
+      "subject": "Remove deprecated constant CONNECTION_CLASS, fixes #51",
+      "bucket": "already_here",
+      "status": "already_here",
+      "reason": "Removes the deprecated CONNECTION_CLASS from the config flow: our config_flow.py has had none since the audit commit a7914c3 (2026-10-08). Upstream's manifest version bump in the same commit is declined.",
+      "implemented_in": [],
+      "triaged": "2026-12-05",
+      "source": "triage"
     }
   ]
 }
