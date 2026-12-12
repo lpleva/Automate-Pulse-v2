@@ -29,7 +29,25 @@ merges upstream into it and the delta is audited before it reaches `main`.
   `info[...]`; on the Home Assistant in the venv a shade's device comes up
   linked to its hub with no `via_device_id` warning in the log.
 
-## Unreleased
+## 1.7.2 and 1.7.1 (2026-11-14)
+
+### Fixed
+
+- **Removing a shade the hub no longer reports uses Home Assistant's current
+  device call.** The integration removed the shade's device with
+  `async_update_device(remove_config_entry_id=...)`, which Home Assistant
+  deprecated once a device belongs to one config entry; it now calls
+  `async_remove_device`, which is what the old call did (this integration
+  never calls `add_config_entry_id`, so there was never a move to perform).
+  Nothing you see
+  changes: entity ids, unique ids and device identifiers (`<hub id>_<motor id>`)
+  are the same. The two-hub test reads `DeviceEntry.config_entry_id` instead of
+  the deprecated `config_entries`, and a new test proves the removal makes no
+  deprecated call, logs no error when the shade's other entities find the
+  device already gone, and leaves the hub's device and the other hub's shade
+  alone.
+
+## 1.7.0 (2026-11-07)
 
 ### Changed
 
@@ -79,21 +97,33 @@ merges upstream into it and the delta is audited before it reaches `main`.
   arrow to a plain refresh arrow (the diagnostics dump lists it under
   `refresh`), and nothing else moves.
 
+### Testing
+
+- 170 tests (161 before), in `test/test_refresh.py`, one per requirement,
+  written before the code: an existing install keeps
+  `button.<shade>_refresh_signal` with the name "Refresh" and a fresh shade
+  gets `button.<shade>_refresh`, both on the same unique id; one press sends
+  the serial query and the shadow `query` for that shade only, and a changed
+  voltage on the next poll reaches the Battery sensor and its `voltage`
+  attribute while the other shade is untouched; `automate.refresh` refreshes
+  each target once in order and `automate.refresh_signal` sends the serial
+  query alone; every error case names the shade and the part (disconnected
+  hub, offline shade, silent shade with the battery query still sent, websocket
+  send failed or never connected with the signal reading still landed, serial
+  port dead with the battery query still sent, both dead, a shade the hub
+  forgot) and the action logs them per shade; six presses at once are one
+  serial session and one `query`, a press 10 s later repeats the serial query
+  but shares the battery request, another shade is not held back, and a press
+  past the spacing sends a new request, with no second websocket; the library
+  half sends through `send_payload`, spaces per shade at the poll interval
+  with the 10 s floor, and does not count a failed send; a refresh of every
+  shade sends `r?` and `query` and nothing else; the action is described in
+  `services.yaml`, both translation files, the README and this changelog.
+
+## 1.6.1 (2026-11-05)
+
 ### Fixed
 
-- **Removing a shade the hub no longer reports uses Home Assistant's current
-  device call.** The integration removed the shade's device with
-  `async_update_device(remove_config_entry_id=...)`, which Home Assistant
-  deprecated once a device belongs to one config entry; it now calls
-  `async_remove_device`, which is what the old call did (this integration
-  never calls `add_config_entry_id`, so there was never a move to perform).
-  Nothing you see
-  changes: entity ids, unique ids and device identifiers (`<hub id>_<motor id>`)
-  are the same. The two-hub test reads `DeviceEntry.config_entry_id` instead of
-  the deprecated `config_entries`, and a new test proves the removal makes no
-  deprecated call, logs no error when the shade's other entities find the
-  device already gone, and leaves the hub's device and the other hub's shade
-  alone.
 - **A closed shade no longer flashes "open" with a negative position.** The hub
   sometimes reports a position that cannot exist: 125, 155 and 200 for shades
   that were closed (100) and had not moved (`cover.master_bedroom_main`
@@ -116,6 +146,11 @@ merges upstream into it and the delta is audited before it reaches `main`.
   under the shade's `position` section as `rejected_readings` and
   `last_rejected_reading`. Nothing is clamped to 0 or 100, since a garbled
   reading could be wrong in either direction.
+
+## 1.6.0 (2026-11-04)
+
+### Fixed
+
 - **Two hubs can both hold a motor with the same id.** A motor id ("M4G") is
   three characters the HUB assigns at pairing, so it is only unique per hub,
   and the house now has two: the living room's right shade on one hub and the
@@ -147,26 +182,6 @@ merges upstream into it and the delta is audited before it reaches `main`.
 
 ### Testing
 
-- 170 tests (161 before), in `test/test_refresh.py`, one per requirement,
-  written before the code: an existing install keeps
-  `button.<shade>_refresh_signal` with the name "Refresh" and a fresh shade
-  gets `button.<shade>_refresh`, both on the same unique id; one press sends
-  the serial query and the shadow `query` for that shade only, and a changed
-  voltage on the next poll reaches the Battery sensor and its `voltage`
-  attribute while the other shade is untouched; `automate.refresh` refreshes
-  each target once in order and `automate.refresh_signal` sends the serial
-  query alone; every error case names the shade and the part (disconnected
-  hub, offline shade, silent shade with the battery query still sent, websocket
-  send failed or never connected with the signal reading still landed, serial
-  port dead with the battery query still sent, both dead, a shade the hub
-  forgot) and the action logs them per shade; six presses at once are one
-  serial session and one `query`, a press 10 s later repeats the serial query
-  but shares the battery request, another shade is not held back, and a press
-  past the spacing sends a new request, with no second websocket; the library
-  half sends through `send_payload`, spaces per shade at the poll interval
-  with the 10 s floor, and does not count a failed send; a refresh of every
-  shade sends `r?` and `query` and nothing else; the action is described in
-  `services.yaml`, both translation files, the README and this changelog.
 - 122 tests (109 before), in `test/test_hub_qualified_ids.py`: every entity's
   unique id and the shade device's identifier carry the hub id and the hub's
   own device keeps its bare id; a hub resolves only its own ids, and "M4" is

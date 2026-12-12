@@ -540,6 +540,6 @@ def test_r7_refresh_is_described_in_services_yaml_the_translations_and_the_docs(
     readme = (root / "README.md").read_text()
     assert "`automate.refresh`" in readme and "`automate.refresh_signal`" in readme
     changelog = (root / "CHANGELOG.md").read_text()
-    unreleased = changelog.split("## Unreleased", 1)[1].split("\n## ", 1)[0]
-    assert "`automate.refresh`" in unreleased
-    assert "What this changes in the house" in unreleased
+    released_in = changelog.split("## 1.7.0", 1)[1].split("\n## ", 1)[0]
+    assert "`automate.refresh`" in released_in
+    assert "What this changes in the house" in released_in
