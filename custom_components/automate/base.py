@@ -9,6 +9,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_registry import async_get as get_ent_reg
 
 from .const import AUTOMATE_ENTITY_REMOVE, DOMAIN
+from .ha_compat import set_via_device_id
 from .helpers import entry_scope, shade_identifier
 from .vendor import aiopulse2
 
@@ -122,5 +123,5 @@ class AutomateBase(entity.Entity):
             (DOMAIN, str(self.roller.hub.id)), self.config_entry_id
         )
         if hub_device is not None:
-            info["via_device_id"] = hub_device.id
+            set_via_device_id(info, hub_device.id)
         return info
