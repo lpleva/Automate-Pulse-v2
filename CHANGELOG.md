@@ -5,6 +5,30 @@ This is Lukas Pleva's fork of
 It carries the October 2026 audit fixes upstream does not have; a Saturday job
 merges upstream into it and the delta is audited before it reaches `main`.
 
+## 1.7.3
+
+### Fixed
+
+- **No deprecation warning on Home Assistant 2026.12.** Home Assistant
+  2026.12 made `DeviceInfo` a dataclass and logs a warning when an
+  integration sets it like a dict (`info["via_device_id"]`), which stops
+  working in 2027.12. The shade's link to its hub device is now set as an
+  attribute there, and still as a key on 2026.9 to 2026.11, where
+  `DeviceInfo` is a plain dict; the integration picks the form by the
+  object's type, not by Home Assistant's version (`ha_compat.py`, the same
+  helper as the eero fork). Each shade stays linked to its hub device exactly
+  when it was before (only once the hub device is registered); devices,
+  entities and ids are unchanged.
+
+### Testing
+
+- 179 tests (171 before), in `test/test_ha_deprecations.py`: the link is
+  set as an attribute with no item access on a stand-in 2026.12 dataclass and
+  as a key on a dict, through the shade's real `device_info` for both, with
+  no link while the hub device is not registered; `device_info` has no
+  `info[...]`; on the Home Assistant in the venv a shade's device comes up
+  linked to its hub with no `via_device_id` warning in the log.
+
 ## Unreleased
 
 ### Changed
