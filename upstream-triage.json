@@ -47,6 +47,28 @@
       "implemented_in": [],
       "triaged": "2026-12-05",
       "source": "triage"
+    },
+    {
+      "sha": "9599e5245b56e77dc5afb43e9e038f9e86f3266b",
+      "date": "2026-12-22",
+      "subject": "feat(i18n): add German translations for automate",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Adds a German translation file for the setup screens. The house runs Home Assistant in English, so nobody would see it; revisit if a language is added.",
+      "implemented_in": [],
+      "triaged": "2026-12-26",
+      "source": "triage"
+    },
+    {
+      "sha": "4506660bf365154cfd7ac10e75925a24933dec19",
+      "date": "2026-12-23",
+      "subject": "Merge pull request #53 from lejacobdev/l10n/automate-de",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Merge of upstream PR #53, which brings in commit 9599e52 (the German translation) and nothing else; same bucket as that commit.",
+      "implemented_in": [],
+      "triaged": "2026-12-26",
+      "source": "triage"
     }
   ]
 }
